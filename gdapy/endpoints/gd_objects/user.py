@@ -12,11 +12,11 @@ from .gd_object import GDObject
 
 @define
 class TinyUser:
+    """Returned as `userID:username:accountID` in many miscellaneous endpoints"""
     name: str
     account_id: int
     user_id: int
 
-    # Returned as `userID:username:accountID` in many miscellaneous endpoints
     @classmethod
     def from_string(cls, user: str) -> Self:
         user_id, username, account_id = user.split(":")
