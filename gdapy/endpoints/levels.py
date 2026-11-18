@@ -55,20 +55,20 @@ class LevelsEndpoints:
 
         response = DownloadLevelResponse.from_string(raw_response)
 
-        # # Generate and check has the first hash.
-        # # See GDDocs for an explanation of... whatever this does...
-        # hash_string_1 = ""
-        # level_string = response.level.raw_dict["levelString"]
-        # if len(level_string) < 41:
-        #     hash_string_1 = level_string
-        # else:
-        #     shift = len(level_string) // 40
-        #     for i in range(40):
-        #         hash_string_1 += level_string[i * shift]
-        # utils.check_hash(hash_string_1, raw_data[1])
+        # Generate and check has the first hash.
+        # See GDDocs for an explanation of... whatever this does...
+        hash_string_1 = ""
+        level_string = response.level.raw_dict["levelString"]
+        if len(level_string) < 41:
+            hash_string_1 = level_string
+        else:
+            shift = len(level_string) // 40
+            for i in range(40):
+                hash_string_1 += level_string[i * shift]
+        utils.check_hash(hash_string_1, response.hashes[0])
 
-        # I never got gd-docs' second hash to work,
-        # so that's why that's not here
+        # I never got gd-docs' second hash to work.
+        # So that's why that's not here.
 
         return response
 
@@ -172,9 +172,9 @@ class LevelsEndpoints:
         if raw_params is not None:
             parameters.update(raw_params)
 
-        response = self.client.gd_post("getGJLevels21", parameters)
+        raw_response = self.client.gd_post("getGJLevels21", parameters)
 
-        raw_data = response.split("#")
+        raw_data = raw_response.split("#")
 
         levels: list[SearchLevel] = [
             SearchLevel.from_string(raw_level) for raw_level in raw_data[0].split("|")

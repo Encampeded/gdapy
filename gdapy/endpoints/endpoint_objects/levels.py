@@ -68,6 +68,7 @@ class DownloadLevelResponse:
     """
 
     level: DownloadLevel
+    hashes: tuple[str, str]
     user: TinyUser | None
     songs: list[LevelSong]
     extra_artist_names: list[tuple[int, str]]
@@ -81,6 +82,8 @@ class DownloadLevelResponse:
         raw_data: list[str] = raw_str.split("#")
 
         level = DownloadLevel.from_string(raw_data[0])
+
+        hashes = (raw_data[1], raw_data[2])
 
         # user is only present with daily/weekly/event levels
         user: TinyUser | None = (
@@ -102,6 +105,7 @@ class DownloadLevelResponse:
 
         return cls(
             level=level,
+            hashes=hashes,
             user=user,
             songs=songs,
             extra_artist_names=extra_artist_names,
