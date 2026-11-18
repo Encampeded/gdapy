@@ -1,6 +1,6 @@
 from typing import ClassVar, Self
 
-from attrs import define, field
+from attrs import Attribute, define, field, fields
 from pyheck import snake
 
 from ...utils import to_dictionary
@@ -14,6 +14,26 @@ def to_snake(name: str) -> str:
         snake_case = snake_case.removesuffix("_i_ds") + "_ids"
 
     return snake_case
+
+@define
+class GDArrayObject:
+    @classmethod
+    def from_array_string(
+        cls, raw_data: str, delimiter: str = ","
+    ) -> Self: # Self, but there's no intersection type
+
+        values = raw_data.split(delimiter)
+        attributes: list[Attribute] = fields(cls) # type: ignore
+
+        object_dict: dict = {
+            attr.name: gd_converter.structure(value, attr.type) # type: ignore
+            for attr, value in zip(attributes, values) # I have a structure hook for this case, no worries.
+        }
+
+        return cls(**object_dict)
+
+    def to_array_string(self, delimiter: str = ","):
+        pass
 
 
 @define

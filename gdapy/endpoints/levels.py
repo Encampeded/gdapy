@@ -51,76 +51,26 @@ class LevelsEndpoints:
         if isinstance(level_id, DailyType):
             level_id = (level_id.value * -1) - 1
 
-        response: str = self.client.gd_post("downloadGJLevel22", {"levelID": level_id})
+        raw_response: str = self.client.gd_post("downloadGJLevel22", {"levelID": level_id})
 
-        # level#hash1#hash2#user#songs#extraArtistNames#{progressSave?}#{0;?}
-        # level, hash1, hash2 are all returned by default
-        raw_data: list[str] = response.split("#")
+        response = DownloadLevelResponse.from_string(raw_response)
 
-        level = DownloadLevel.from_string(raw_data[0])
+        # # Generate and check has the first hash.
+        # # See GDDocs for an explanation of... whatever this does...
+        # hash_string_1 = ""
+        # level_string = response.level.raw_dict["levelString"]
+        # if len(level_string) < 41:
+        #     hash_string_1 = level_string
+        # else:
+        #     shift = len(level_string) // 40
+        #     for i in range(40):
+        #         hash_string_1 += level_string[i * shift]
+        # utils.check_hash(hash_string_1, raw_data[1])
 
-        # Generate and check has the first hash.
-        # See GDDocs for an explanation of... whatever this does...
-        hash_string_1 = ""
-        level_string = level.raw_dict["levelString"]
-        if len(level_string) < 41:
-            hash_string_1 = level_string
-        else:
-            shift = len(level_string) // 40
-            for i in range(40):
-                hash_string_1 += level_string[i * shift]
-        utils.check_hash(hash_string_1, raw_data[1])
+        # I never got gd-docs' second hash to work,
+        # so that's why that's not here
 
-        # # Generate and check the second hash.
-        # # Except I never got this hash to work...
-        #
-        # raw_level = level.raw_dict
-        # # print(raw_level["player_id"])
-        # hash_segments = [
-        #     raw_level["userID"],
-        #     raw_level["stars"],
-        #     ('1' if raw_level["demon"] else '0'),
-        #     raw_level["levelID"],
-        #     raw_level["verifiedCoins"],
-        #     raw_level["featureScore"],
-        #     (str(level.password) if level.password in (0, 1) else
-        #      str(level.password + (1000000 if level.password < 1000000 else 0))),
-        #     ('0' if not "dailyNumber" in raw_level else raw_level["dailyNumber"])
-        # ]
-        # hash_string_2 = "".join(hash_segments)
-        # utils.check_hash(hash_string_2, raw_data[2])
-
-        # user is only present with daily/weekly/event levels
-        # songs are only present either with DailyType or if the level has multiple songs
-        # extra_artist_names are only present if they exist
-        user: TinyUser | None = None
-        songs: list[LevelSong] = []
-        extra_artist_names: list[tuple[int, str]] = []
-
-        if raw_data[4]:
-            # Songs' use "~|~" as their delimeter, and can end with `~|` or start with `|~`
-            # So we just remove the tildes for simplicity, though: TODO: does this break song names with tildes?
-            # Yes, yes it does. It breaks for song names with colons. Fuck.
-
-            songs = [
-                LevelSong.from_string(song, "~|~") for song in raw_data[4].split("~:~")
-            ]
-
-        # user is only returned if the level is daily/weekly/event
-        if level_id < 0:
-            raw_user = raw_data[3]
-            user = TinyUser.from_string(raw_user)
-
-        death_data: GetDeathDataResponse = GetDeathDataResponse.from_string(raw_data[6])
-
-        return DownloadLevelResponse(
-            level=level,
-            user=user,
-            songs=songs,
-            extra_artist_names=extra_artist_names,
-            death_data=death_data,
-            extra_data="#".join(raw_data[7:]),
-        )
+        return response
 
     def get_daily_level(self, type: int | DailyType = 0) -> tuple[int, int]:
         """Gets the current daily, weekly, or event level's index, and the time left in seconds.

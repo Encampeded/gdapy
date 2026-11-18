@@ -1,10 +1,11 @@
 from base64 import urlsafe_b64decode
-from typing import ClassVar
+from typing import ClassVar, Self
 from zlib import decompress
 
 from attrs import define, field
 from cattrs.gen import make_dict_unstructure_fn
 
+from ... import utils
 from ...enums import DemonDifficulty, Difficulty, LevelLength, OfficialSong
 from ..gd_objects import (
     DeathMarker,
@@ -26,7 +27,7 @@ class GetDeathDataResponse:
     global_progress: GlobalProgress
 
     @classmethod
-    def from_string(cls, raw_data: str):
+    def from_string(cls, raw_data: str) -> Self:
         raw_death_data: list = raw_data.split(";")
         raw_death_data[2] = (
             decompress(urlsafe_b64decode(raw_death_data[2].encode()), 15 | 32)
@@ -72,6 +73,41 @@ class DownloadLevelResponse:
     extra_artist_names: list[tuple[int, str]]
     death_data: GetDeathDataResponse
     extra_data: str
+
+    @classmethod
+    def from_string(cls, raw_str: str) -> Self:
+        # level#hash1#hash2#user#songs#extraArtistNames#{progressSave?}#{0;?}
+        # level, hash1, hash2 are all returned by default
+        raw_data: list[str] = raw_str.split("#")
+
+        level = DownloadLevel.from_string(raw_data[0])
+
+        # user is only present with daily/weekly/event levels
+        user: TinyUser | None = (
+            TinyUser.from_string(raw_data[3]) if raw_data[3] else None
+        )
+
+        # songs are only present either with DailyType or if the level has multiple songs
+        songs: list[LevelSong] = [
+            LevelSong.from_string(song, "~|~")
+            for song in raw_data[4].split("~:~")
+            if song
+        ]
+
+        # extra_artist_names are only present if they exist
+        # TODO: It seems like this isn't checked.
+        extra_artist_names: list[tuple[int, str]] = []
+
+        death_data: GetDeathDataResponse = GetDeathDataResponse.from_string(raw_data[6])
+
+        return cls(
+            level=level,
+            user=user,
+            songs=songs,
+            extra_artist_names=extra_artist_names,
+            death_data=death_data,
+            extra_data="#".join(raw_data[7:]),
+        )
 
 
 @define

@@ -78,7 +78,7 @@ def gd_enum_structure_hook(value: str, t) -> GDEnum:
     return t(int(value))
 
 
-# Hook factory for: T | None types, where empty string evaluates to None.
+# Hook factory for: [T | None] types, where empty string evaluates to None.
 @gd_converter.register_structure_hook_factory(
     lambda convert_to: (
         (get_origin(convert_to) is UnionType) and (NoneType in get_args(convert_to))
