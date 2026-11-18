@@ -4,10 +4,14 @@ from base64 import urlsafe_b64decode, urlsafe_b64encode
 from collections.abc import Iterable
 from hashlib import sha1
 from itertools import batched
+from zlib import decompress
 
 from .enums import Salts, XORKeys
 from .key import KEY
 
+
+def gd_level_decode(encoded_string: str) -> str:
+    return decompress(urlsafe_b64decode(encoded_string.encode()), 15 | 32).decode()
 
 def gdb64_decode(encoded_string: str) -> str:
     return urlsafe_b64decode(encoded_string.encode()).decode()
@@ -50,6 +54,7 @@ def gd_xor_cipher(input: str, key: XORKeys) -> str:
 
 def gd_sha1(hash_string: str, salt: str = ""):
     return sha1((hash_string + salt).encode()).hexdigest()
+
 
 def generate_rewards_chk(user_id: int, xor_key: XORKeys):
     m_chk = int((user_id / 10000.0) + random.randint(0, 1000000))
