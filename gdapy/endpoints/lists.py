@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING
 
-from .endpoint_objects import GetListsResponse, PageInfo
 from .gd_objects import SearchList, TinyUser
+from .gd_responses import GetListsResponse, PageInfo
 
 if TYPE_CHECKING:
     from ..client import GDClient

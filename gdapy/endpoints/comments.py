@@ -3,8 +3,8 @@ from typing import TYPE_CHECKING, Annotated
 
 from .. import utils
 from ..enums import XORKeys
-from .endpoint_objects import Page, PageInfo
 from .gd_objects import AccountComment, CommentUser, LevelComment, LevelHistoryComment
+from .gd_responses import Page, PageInfo
 
 if TYPE_CHECKING:
     from ..client import GDClient

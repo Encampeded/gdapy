@@ -6,8 +6,8 @@ from zlib import decompress
 
 from .. import utils
 from ..enums import Salts, Secrets
-from .endpoint_objects import AccountSettings, SyncAccountResponse
 from .gd_objects import BeatenLevel, BeatenMapPack
+from .gd_responses import AccountSettings, SyncAccountResponse
 
 """
 UNIMPLEMENTED: update_acount_settings
@@ -85,7 +85,7 @@ class AccountsEndpoints:
             "userName": username.lower(),
             "uuid": account_id,
             "udid": udid,
-            "userID": user_id
+            "userID": user_id,
         }
 
         self.client.common_data.update(

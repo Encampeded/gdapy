@@ -6,14 +6,6 @@ from zlib import decompress
 from .. import utils
 from ..enums import DailyType, SearchType, XORKeys
 from ..errors import NotImplementedModEndpointError
-from .endpoint_objects import (
-    DownloadLevelResponse,
-    GetDeathDataResponse,
-    GetLevelsResponse,
-    Page,
-    PageInfo,
-    SearchFilters,
-)
 from .gd_objects import (
     DownloadLevel,
     Gauntlet,
@@ -22,6 +14,14 @@ from .gd_objects import (
     MapPack,
     SearchLevel,
     TinyUser,
+)
+from .gd_responses import (
+    DownloadLevelResponse,
+    GetDeathDataResponse,
+    GetLevelsResponse,
+    Page,
+    PageInfo,
+    SearchFilters,
 )
 
 if TYPE_CHECKING:
@@ -51,7 +51,9 @@ class LevelsEndpoints:
         if isinstance(level_id, DailyType):
             level_id = (level_id.value * -1) - 1
 
-        raw_response: str = self.client.gd_post("downloadGJLevel22", {"levelID": level_id})
+        raw_response: str = self.client.gd_post(
+            "downloadGJLevel22", {"levelID": level_id}
+        )
 
         response = DownloadLevelResponse.from_string(raw_response)
 
@@ -104,17 +106,11 @@ class LevelsEndpoints:
         # if type != DailyType.EVENT:
         #     return (index, time_left)
 
-
     def get_death_data(self, level_id: int) -> GetDeathDataResponse:
 
-        response = self.client.gd_post(
-            "getGJDeathData",
-            {"levelID": level_id}
-        )
+        response = self.client.gd_post("getGJDeathData", {"levelID": level_id})
 
         return GetDeathDataResponse.from_string(response)
-
-
 
     def get_gauntlets(self) -> list[Gauntlet]:
         response = self.client.gd_post("getGJGauntlets21", {"special": 1})

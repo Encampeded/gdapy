@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING
 
-from .endpoint_objects import Page, PageInfo
 from .gd_objects import DownloadSong, TopArtist
+from .gd_responses import Page, PageInfo
 
 if TYPE_CHECKING:
     from ..client import GDClient
