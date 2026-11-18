@@ -7,11 +7,9 @@ from .. import utils
 from ..enums import DailyType, SearchType, XORKeys
 from ..errors import NotImplementedModEndpointError
 from .endpoint_objects import (
-    DeathData,
-    DeathMarker,
     DownloadLevelResponse,
+    GetDeathDataResponse,
     GetLevelsResponse,
-    GlobalProgress,
     Page,
     PageInfo,
     SearchFilters,
@@ -113,26 +111,7 @@ class LevelsEndpoints:
             raw_user = raw_data[3]
             user = TinyUser.from_string(raw_user)
 
-        raw_death_data: list = raw_data[6].split(";")
-        raw_death_data[2] = (
-            decompress(urlsafe_b64decode(raw_death_data[2].encode()), 15 | 32)
-            .decode()
-            .split("|")
-        )
-
-        death_markers: list[DeathMarker] = [
-            DeathMarker(raw_death_marker)
-            for raw_death_marker in raw_death_data[2][0].split(";")
-        ]
-
-        global_progress: GlobalProgress = GlobalProgress(raw_death_data[2][1])
-
-        death_data: DeathData = DeathData(
-            unknown1=int(raw_death_data[0]),
-            unknown2=int(raw_death_data[1]),
-            death_markers=death_markers,
-            global_progress=global_progress,
-        )
+        death_data: GetDeathDataResponse = GetDeathDataResponse.from_string(raw_data[6])
 
         return DownloadLevelResponse(
             level=level,
@@ -174,6 +153,18 @@ class LevelsEndpoints:
         #
         # if type != DailyType.EVENT:
         #     return (index, time_left)
+
+
+    def get_death_data(self, level_id: int) -> GetDeathDataResponse:
+
+        response = self.client.gd_post(
+            "getGJDeathData",
+            {"levelID": level_id}
+        )
+
+        return GetDeathDataResponse.from_string(response)
+
+
 
     def get_gauntlets(self) -> list[Gauntlet]:
         response = self.client.gd_post("getGJGauntlets21", {"special": 1})

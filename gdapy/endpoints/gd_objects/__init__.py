@@ -1,4 +1,5 @@
 from .comment import *
+from .death_marker import *
 from .gd_object import GDObject
 from .gd_converter import gd_converter
 from .level import *

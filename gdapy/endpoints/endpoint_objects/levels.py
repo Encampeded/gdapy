@@ -1,11 +1,15 @@
+from base64 import urlsafe_b64decode
 from typing import ClassVar
+from zlib import decompress
 
 from attrs import define, field
 from cattrs.gen import make_dict_unstructure_fn
 
 from ...enums import DemonDifficulty, Difficulty, LevelLength, OfficialSong
 from ..gd_objects import (
+    DeathMarker,
     DownloadLevel,
+    GlobalProgress,
     LevelSong,
     SearchLevel,
     TinyUser,
@@ -15,57 +19,34 @@ from .page import PageInfo
 
 
 @define
-class DeathMarker:
-    x: int
-    y: int
-    deaths: int
-    death_percentage: float
-    wall_percentage: float
-    unknown: int
-    stars: int
-    death_percentage_border: int
-    wall_percentage_border: int
-
-    def __init__(self, raw_death_marker):
-        death_marker = [int(i) for i in raw_death_marker.split(",")]
-
-        self.x = death_marker[0]
-        self.y = death_marker[1]
-        self.deaths = death_marker[2]
-        self.death_percentage = death_marker[3] / 10
-        self.wall_percentage = death_marker[4] / 10
-        self.unknown = death_marker[5]
-        self.stars = death_marker[6]
-        self.death_percentage_border = death_marker[7]
-        self.wall_percentage_border = death_marker[8]
-
-
-@define
-class GlobalProgress:
-    runs: int
-    completions: int
-    _progress: tuple[int, ...] = field(repr=False)
-
-    def __init__(self, raw_global_progress: str) -> None:
-        global_progress = [int(i) for i in raw_global_progress.split(",")]
-
-        self._progress = tuple(global_progress[:100])
-        self.runs = global_progress[101]
-        self.completions = global_progress[102]
-
-    def __getitem__(self, index: int) -> int:
-        if not (0 <= index <= 100):
-            raise ValueError()
-
-        return self._progress[index]
-
-
-@define
-class DeathData:
+class GetDeathDataResponse:
     unknown1: int
     unknown2: int
     death_markers: list[DeathMarker]
     global_progress: GlobalProgress
+
+    @classmethod
+    def from_string(cls, raw_data: str):
+        raw_death_data: list = raw_data.split(";")
+        raw_death_data[2] = (
+            decompress(urlsafe_b64decode(raw_death_data[2].encode()), 15 | 32)
+            .decode()
+            .split("|")
+        )
+
+        death_markers: list[DeathMarker] = [
+            DeathMarker.from_array_string(raw_death_marker)
+            for raw_death_marker in raw_death_data[2][0].split(";")
+        ]
+
+        global_progress: GlobalProgress = GlobalProgress(raw_death_data[2][1])
+
+        return cls(
+            unknown1=int(raw_death_data[0]),
+            unknown2=int(raw_death_data[1]),
+            death_markers=death_markers,
+            global_progress=global_progress,
+        )
 
 
 @define
@@ -89,7 +70,7 @@ class DownloadLevelResponse:
     user: TinyUser | None
     songs: list[LevelSong]
     extra_artist_names: list[tuple[int, str]]
-    death_data: DeathData
+    death_data: GetDeathDataResponse
     extra_data: str
 
 
@@ -181,10 +162,13 @@ class SearchFilters:
             )
 
         if self.uses_custom_song and isinstance(self.song_id, OfficialSong):
-            raise ValueError("SongID is an OfficialSong when searching for custom songs!")
+            raise ValueError(
+                "SongID is an OfficialSong when searching for custom songs!"
+            )
 
         if self.demon_difficulty and not self.difficulties:
             self.difficulties.append(Difficulty.DEMON)
+
 
 gd_converter.register_unstructure_hook(
     SearchFilters,
