@@ -5,7 +5,7 @@ A simple yet powerful Geometry Dash API Wrapper written in Python.
 > [!WARNING]
 > This library is **unfinished**. Many endpoints are missing, have incomplete implementation, or are otherwise untested. PROCEED WITH CAUTION!
 
-Huge thanks to the [gd-docs](boomlings.dev) project for providing the documentation that made this possible.
+Huge thanks to the [gd-docs](https://boomlings.dev/) project for providing the documentation that made this possible.
 
 ## Example Usage
 
