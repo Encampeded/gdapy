@@ -11,8 +11,11 @@ class GDServerError(Exception):
         super().__init__(message)
         self.error_code = error_code
 
+class NonMatchingHashError(ValueError):
+    def __init__(self):
+        super().__init__()
 
-class NotLoggedInError(Exception):
+class NotLoggedInError(RuntimeError):
     def __init__(self):
         super().__init__("Not logged in for endpoint that requires user credentials!")
 

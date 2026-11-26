@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from attrs import define, field
 
 from .gd_object import GDObject
@@ -5,7 +7,7 @@ from .gd_types import B64String
 
 
 class List(GDObject):
-    object_type = "Level"
+    object_type: ClassVar[str] = "Level"
 
 
 @define

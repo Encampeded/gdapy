@@ -1,7 +1,7 @@
 from ast import literal_eval
 from base64 import urlsafe_b64decode
 from enum import IntEnum, StrEnum
-from typing import Self
+from typing import ClassVar, Self
 
 from attrs import define, field
 
@@ -13,6 +13,7 @@ from .gd_object import GDObject
 @define
 class TinyUser:
     """Returned as `userID:username:accountID` in many miscellaneous endpoints"""
+
     name: str
     account_id: int
     user_id: int
@@ -120,7 +121,7 @@ class PlatformerLevels(Breakdown):
 
 @define
 class User(GDObject):
-    object_type = "User"
+    object_type: ClassVar[str] = "User"
 
     @classmethod
     def _clean(cls, raw_dict: dict) -> dict:

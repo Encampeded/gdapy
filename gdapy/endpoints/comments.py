@@ -20,9 +20,10 @@ class CommentsEndpoints:
         raw_comment, _, raw_user = raw_data.partition(":")
 
         comment: LevelComment | LevelHistoryComment = comment_type.from_string(
-            raw_comment, "~"
+            raw_comment
         )
-        comment.user = CommentUser.from_string(raw_user, "~")
+
+        comment.user = CommentUser.from_string(raw_user)
 
         return comment
 
@@ -98,8 +99,7 @@ class CommentsEndpoints:
         raw_data = response.split("#")
 
         comments = [
-            AccountComment.from_string(comment, "~")
-            for comment in raw_data[0].split("|")
+            AccountComment.from_string(comment) for comment in raw_data[0].split("|")
         ]
 
         page_info = PageInfo(raw_data[1])

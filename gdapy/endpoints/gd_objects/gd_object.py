@@ -40,11 +40,12 @@ class GDArrayObject:
 class GDObject:
     raw_dict: dict = field(repr=False)
     object_type: ClassVar[str]
+    delimiter: ClassVar[str] = ":"
 
     @classmethod
-    def from_string(cls, raw_data: str, delimiter: str = ":") -> Self:
+    def from_string(cls, raw_data: str) -> Self:
         try:
-            raw_dict = to_dictionary(cls.object_type, raw_data, delimiter)
+            raw_dict = to_dictionary(cls.object_type, raw_data, cls.delimiter)
         except ValueError as e:
             print(f'"{raw_data}"')
             raise ValueError(f"{raw_data}\nGot ValueError parsing above data:\n{e}")

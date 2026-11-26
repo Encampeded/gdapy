@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from attrs import define, field
 
 from ...enums import GauntletID, MapPackDifficulty
@@ -9,13 +11,13 @@ class BaseMapPack(GDObject):
     levels: list[int]
     pack_id: int
 
-    object_type = "MapPack"
+    object_type: ClassVar[str] = "MapPack"
 
 
 @define
 class Gauntlet(BaseMapPack):
     # this should work... despite the error
-    pack_id: GauntletID = field(converter=GauntletID) # zuban: ignore
+    pack_id: GauntletID = field(converter=GauntletID)  # zuban: ignore
 
     @property
     def name(self):
@@ -25,6 +27,7 @@ class Gauntlet(BaseMapPack):
 @define
 class BeatenMapPack(BaseMapPack):
     """Returned by syncGJAccountNew.php"""
+
     stars: int
     coins: int
 

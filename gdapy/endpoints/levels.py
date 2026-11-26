@@ -1,13 +1,10 @@
 import random
-from base64 import urlsafe_b64decode
 from typing import TYPE_CHECKING, Literal
-from zlib import decompress
 
 from .. import utils
 from ..enums import DailyType, SearchType, XORKeys
 from ..errors import NotImplementedModEndpointError
 from .gd_objects import (
-    DownloadLevel,
     Gauntlet,
     LevelLeaderboardUser,
     LevelSong,
@@ -184,7 +181,7 @@ class LevelsEndpoints:
         # is because songs can have pipes/colons in their names. thanks lchavasse
         # https://cdn.discordapp.com/attachments/1007310139172331681/1503936058868498446/Screenshot_20260512_214321.png
         songs: list[LevelSong] = [
-            LevelSong.from_string(raw_song, "~|~")
+            LevelSong.from_string(raw_song)
             for raw_song in raw_data[2].split("~:~")
             if raw_song
         ]

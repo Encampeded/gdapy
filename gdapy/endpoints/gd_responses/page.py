@@ -1,4 +1,8 @@
+from typing import Self
+
 from attrs import define
+
+from ..gd_objects.gd_object import GDObject
 
 
 class PageInfo:
@@ -17,3 +21,16 @@ class PageInfo:
 class Page[T]:
     content: list[T]
     page_info: PageInfo
+
+    @classmethod
+    def from_string(cls, raw_response: str, content_type: type[GDObject]) -> Self:
+        raw_content, _, raw_page_info = raw_response.partition("#")
+
+        comments = [
+            content_type.from_string(comment)
+            for comment in raw_content.split("|")
+        ]
+
+        page_info = PageInfo(raw_page_info)
+
+        return cls(comments, page_info)

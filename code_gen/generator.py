@@ -16,7 +16,7 @@ PATH_KEY     = PATH_LIBRARY / "key.py"
 
 # ------------------------------------- #
 
-RE_OBJECT_TYPE = r"object_type = \"(.*?)\""
+RE_OBJECT_TYPE = r"object_type\: ClassVar\[str\] = \"(.*?)\""
 
 FIELDS_BEGIN = "    ## BEGIN AUTO GENERATED FIELDS"
 FIELDS_END = "    ## END AUTO GENERATED FIELDS"

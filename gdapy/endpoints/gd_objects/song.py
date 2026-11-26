@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from attrs import define
 
 from ...enums import PlatformID
@@ -6,7 +8,8 @@ from .gd_types import QuotedLink
 
 
 class Song(GDObject):
-    object_type = "Song"
+    object_type: ClassVar[str] = "Song"
+    delimiter: ClassVar[str] = "~|~"
 
     @classmethod
     def _clean(cls, raw_dict: dict) -> dict:
@@ -22,6 +25,7 @@ class Link(GDArrayObject):
     platform_id: PlatformID
     unk: str
     url: str
+
 
 #     @classmethod
 #     def from_string(cls, raw_string: str) -> Self:
@@ -61,6 +65,7 @@ class LevelSong(Song):
     nong_enum: int | None = None
     extra_artist_ids: list[int] | None = None
     new: bool | None = None
+    new_type: int | None = None
     artist_links: str | None = None
     ## END AUTO GENERATED FIELDS
 

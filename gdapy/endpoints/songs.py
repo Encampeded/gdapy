@@ -21,7 +21,7 @@ class SongsEndpoints:
 
         response = self.client.gd_post("getGJSongInfo", {"songID": song_id})
 
-        song = DownloadSong.from_string(response, "~|~")
+        song = DownloadSong.from_string(response)
 
         return song
 

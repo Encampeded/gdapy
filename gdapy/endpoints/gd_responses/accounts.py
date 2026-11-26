@@ -1,3 +1,8 @@
+from base64 import urlsafe_b64decode
+from itertools import batched
+from typing import Self
+from zlib import decompress
+
 from attrs import define, field
 
 from ..gd_objects import BeatenLevel, BeatenMapPack
@@ -23,6 +28,42 @@ class SyncAccountResponse:
     binary_version: int
     levels: list[BeatenLevel]
     map_packs: list[BeatenMapPack]
+
+    @classmethod
+    def from_string(cls, raw_response: str) -> Self:
+        raw_data = raw_response.split(";")
+
+        # TODO: Decompress these for the user?
+        save_CCGameManager = raw_data[0]
+        save_CCLocalLevels = raw_data[1]
+
+        game_version = int(raw_data[2])
+        binary_version = int(raw_data[3])
+
+        def decode(raw_data: str) -> str:
+            return decompress(urlsafe_b64decode(raw_data[20:-20].encode())).decode()
+
+        raw_levels = decode(raw_data[4])
+        raw_map_packs = decode(raw_data[5])
+
+        levels: list[BeatenLevel] = [
+            BeatenLevel(int(level_id), int(stars))
+            for level_id, stars in batched(raw_levels.split(","), 2)
+        ]
+
+        map_packs: list[BeatenMapPack] = [
+            BeatenMapPack.from_string(raw_map_pack)
+            for raw_map_pack in raw_map_packs.split("|")
+        ]
+
+        return cls(
+            save_CCGameManager=save_CCGameManager,
+            save_CCLocalLevels=save_CCLocalLevels,
+            game_version=game_version,
+            binary_version=binary_version,
+            levels=levels,
+            map_packs=map_packs,
+        )
 
     def __repr__(self):
         repr = "SyncAccountResponse("

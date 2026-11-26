@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import ClassVar
 
 from attrs import define
 
@@ -9,7 +10,8 @@ from .user import CommentUser, ModLevel
 
 @define
 class Comment(GDObject):
-    object_type = "Comment"
+    object_type: ClassVar[str] = "Comment"
+    delimiter: ClassVar[str] = "~"
 
 
 @define

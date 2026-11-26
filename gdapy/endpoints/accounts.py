@@ -1,12 +1,8 @@
-from base64 import urlsafe_b64decode
-from itertools import batched
 from random import randint
 from typing import TYPE_CHECKING, Annotated
-from zlib import decompress
 
 from .. import utils
 from ..enums import Salts, Secrets
-from .gd_objects import BeatenLevel, BeatenMapPack
 from .gd_responses import AccountSettings, SyncAccountResponse
 
 """
@@ -85,15 +81,13 @@ class AccountsEndpoints:
             "userName": username.lower(),
             "uuid": account_id,
             "udid": udid,
-            "userID": user_id,
+            "userID": user_id
         }
 
-        self.client.common_data.update(
-            {
-                "accountID": account_id,
-                "gjp2": gjp2,
-            }
-        )
+        self.client.common_data |= {
+            "accountID": account_id,
+            "gjp2": gjp2,
+        }
 
         self.client.logged_in = True
 
@@ -129,39 +123,7 @@ class AccountsEndpoints:
             Secrets.ACCOUNT,
         )
 
-        raw_data = response.split(";")
-
-        # TODO: Decompress these for the user?
-        save_CCGameManager = raw_data[0]
-        save_CCLocalLevels = raw_data[1]
-
-        game_version = int(raw_data[2])
-        binary_version = int(raw_data[3])
-
-        def decode(raw_data: str) -> str:
-            return decompress(urlsafe_b64decode(raw_data[20:-20].encode())).decode()
-
-        raw_levels = decode(raw_data[4])
-        raw_map_packs = decode(raw_data[5])
-
-        levels: list[BeatenLevel] = [
-            BeatenLevel(int(level_id), int(stars))
-            for level_id, stars in batched(raw_levels.split(","), 2)
-        ]
-
-        map_packs: list[BeatenMapPack] = [
-            BeatenMapPack.from_string(raw_map_pack)
-            for raw_map_pack in raw_map_packs.split("|")
-        ]
-
-        return SyncAccountResponse(
-            save_CCGameManager=save_CCGameManager,
-            save_CCLocalLevels=save_CCLocalLevels,
-            game_version=game_version,
-            binary_version=binary_version,
-            levels=levels,
-            map_packs=map_packs,
-        )
+        return SyncAccountResponse.from_string(response)
 
     def update_account_settings(
         self, account_id: int, gjp2: str, settings: AccountSettings

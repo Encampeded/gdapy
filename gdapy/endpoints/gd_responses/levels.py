@@ -5,7 +5,6 @@ from zlib import decompress
 from attrs import define, field
 from cattrs.gen import make_dict_unstructure_fn
 
-from ... import utils
 from ...enums import DemonDifficulty, Difficulty, LevelLength, OfficialSong
 from ..gd_objects import (
     DeathMarker,
@@ -92,9 +91,7 @@ class DownloadLevelResponse:
 
         # songs are only present either with DailyType or if the level has multiple songs
         songs: list[LevelSong] = [
-            LevelSong.from_string(song, "~|~")
-            for song in raw_data[4].split("~:~")
-            if song
+            LevelSong.from_string(song) for song in raw_data[4].split("~:~") if song
         ]
 
         # extra_artist_names are only present if they exist

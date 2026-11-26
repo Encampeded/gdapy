@@ -1,6 +1,6 @@
 from base64 import urlsafe_b64decode
 from datetime import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 from zlib import decompress
 
 from attrs import define, field
@@ -28,7 +28,7 @@ class BeatenLevel:
 
 @define
 class Level(GDObject):
-    object_type = "Level"
+    object_type: ClassVar[str] = "Level"
 
     # this feels mildly unholy
     # so does writing typed python so
