@@ -85,7 +85,7 @@ class CommentsEndpoints:
             page (int)
 
         Returns:
-            CommentPage
+            Page[AccountComment]
 
         """
 
@@ -118,7 +118,7 @@ class CommentsEndpoints:
             count (int): The number of comments to get. Capped at 100
 
         Returns:
-            CommentPage
+            Page[LevelHistoryComment]
         """
         # TODO FIXME: What does this return when the user has comments disabled?
         # Probably -1
@@ -151,7 +151,7 @@ class CommentsEndpoints:
             count (int): Number of comments to fetch. Defaults to 10
 
         Returns:
-            CommentPage
+            Page[LevelComment]
         """
         response = self.client.gd_post(
             "getGJComments21",
