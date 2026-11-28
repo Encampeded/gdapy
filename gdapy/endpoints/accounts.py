@@ -30,7 +30,7 @@ class AccountsEndpoints:
         self.client.check_logged_in()
 
         self.client.gd_post(
-            "accounts/backupGJAccountNew.php",
+            "accounts/backupGJAccountNew",
             {"saveData": save_data},
             Secrets.ACCOUNT,
         )
