@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 
 class UsersEndpoints:
     def __init__(self, client: "GDClient"):
-        self.client: GDClient = client
+        self._client: GDClient = client
 
     def get_scores(
         self,
@@ -20,7 +20,7 @@ class UsersEndpoints:
         # TODO: What happens when you do relative when not logged in and no uuid?
         # as far as i remember, i tried and it just kinda works. so.
 
-        response = self.client.gd_post(
+        response = self._client.gd_post(
             "getGJScores20",
             {"type": type.value, "stat": statistic.value, "count": count},
         )
@@ -31,7 +31,7 @@ class UsersEndpoints:
 
     def get_user_info(self, account_id: int) -> DownloadUser:
 
-        response = self.client.gd_post(
+        response = self._client.gd_post(
             "getGJUserInfo20", {"targetAccountID": account_id}
         )
 
@@ -40,7 +40,7 @@ class UsersEndpoints:
 
     def get_user(self, query: str) -> SearchUser:
 
-        response = self.client.gd_post("getGJUsers20", {"str": query})
+        response = self._client.gd_post("getGJUsers20", {"str": query})
 
         return SearchUser.from_string(response.partition("#")[0])
 

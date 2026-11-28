@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Self
 
 from attrs import define, field
 from cattrs import override
@@ -38,16 +38,37 @@ class DeathMarker(GDArrayObject):
 
 @define
 class GlobalProgress:
-    runs: int
+    """The global progress on a level
+
+    Attributes:
+        attempts (int): The total number of global attempts
+        completions (int): The total number of global completions
+
+    Examples:
+        >>> progress = GlobalProgress(raw_global_progress)
+        >>> progress[30]
+        30
+
+    """
+
+    attempts: int
     completions: int
     _progress: tuple[int, ...] = field(repr=False)
 
-    def __init__(self, raw_global_progress: str) -> None:
-        global_progress = [int(i) for i in raw_global_progress.split(",")]
+    @classmethod
+    def from_string(cls, raw_response: str) -> Self:
+        global_progress = [int(i) for i in raw_response.split(",")]
 
-        self._progress = tuple(global_progress[:101])
-        self.runs = global_progress[101]
-        self.completions = global_progress[102]
+        attempts = global_progress[101]
+        completions = global_progress[102]
+        progress = tuple(global_progress[:101])
+
+        return cls(
+            attempts=attempts,
+            completions=completions,
+            progress=progress
+        )
+
 
     def __getitem__(self, index: int) -> int:
         if not (0 <= index <= 100):

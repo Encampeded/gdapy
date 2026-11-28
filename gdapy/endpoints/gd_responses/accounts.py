@@ -5,20 +5,22 @@ from zlib import decompress
 
 from attrs import define, field
 
+from gdapy.endpoints.gd_responses.gd_response import GDResponse
+
 from ..gd_objects import BeatenLevel, BeatenMapPack
 
 
 @define
-class SyncAccountResponse:
+class SyncAccountResponse(GDResponse):
     """syncGJAccountNew.php response
 
     Attributes:
         save_CCGameManager (str)
         save_CCLocalLevels (str)
-        game_version (int): game_version sent when saving
-        binary_version (int): binary_version sent when saving
-        levels (list[BeatenLevel]): list of rated beaten levels
-        map_packs (list[BeatenMapPack]): list of beaten map packs
+        game_version (int): The game_version sent when saving
+        binary_version (int): The binary_version sent when saving
+        levels (list[BeatenLevel]): A list of the user's beaten rated levels
+        map_packs (list[BeatenMapPack]): A list of the user's beaten map packs
     """
 
     save_CCGameManager: str

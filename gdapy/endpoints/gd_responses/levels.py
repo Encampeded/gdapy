@@ -5,6 +5,8 @@ from zlib import decompress
 from attrs import define, field
 from cattrs.gen import make_dict_unstructure_fn
 
+from gdapy.endpoints.gd_responses.gd_response import GDResponse
+
 from ...enums import DemonDifficulty, Difficulty, LevelLength, OfficialSong
 from ..gd_objects import (
     DeathMarker,
@@ -19,15 +21,24 @@ from .page import PageInfo
 
 
 @define
-class GetDeathDataResponse:
+class GetDeathDataResponse(GDResponse):
+    """A response from getDeathData.php
+
+    Attributes:
+        unknown1 (int)
+        unknown2 (int)
+        death_markers (list[DeathMarker])
+        global_progress (GlobalProgress)
+    """
+
     unknown1: int
     unknown2: int
     death_markers: list[DeathMarker]
     global_progress: GlobalProgress
 
     @classmethod
-    def from_string(cls, raw_data: str) -> Self:
-        raw_death_data: list = raw_data.split(";")
+    def from_string(cls, raw_response: str) -> Self:
+        raw_death_data: list = raw_response.split(";")
         raw_death_data[2] = (
             decompress(urlsafe_b64decode(raw_death_data[2].encode()), 15 | 32)
             .decode()
@@ -39,7 +50,7 @@ class GetDeathDataResponse:
             for raw_death_marker in raw_death_data[2][0].split(";")
         ]
 
-        global_progress: GlobalProgress = GlobalProgress(raw_death_data[2][1])
+        global_progress: GlobalProgress = GlobalProgress.from_string(raw_death_data[2][1])
 
         return cls(
             unknown1=int(raw_death_data[0]),
@@ -50,14 +61,13 @@ class GetDeathDataResponse:
 
 
 @define
-class DownloadLevelResponse:
-    """Represents a response from downloadGJLevel22.php
+class DownloadLevelResponse(GDResponse):
+    """A response from downloadGJLevel22.php
 
     Attributes:
         level (DownloadLevel): The downloaded level
-        user (TinyUser | None):
-            The user who uploaded the level. Only returned by daily,
-            weekly, or event level downloads
+        user (TinyUser | None): The user who uploaded the level.
+            Only returned by daily, weekly, or event level downloads
         songs (list[Song]): A list of songs the level uses
         extra_artist_names (list[tuple[int, str]]):
             A list of extra artists' names from songs, deduplicated,
@@ -75,10 +85,10 @@ class DownloadLevelResponse:
     extra_data: str
 
     @classmethod
-    def from_string(cls, raw_str: str) -> Self:
-        # level#hash1#hash2#user#songs#extraArtistNames#{progressSave?}#{0;?}
+    def from_string(cls, raw_response: str) -> Self:
+        # level#hash1#hash2#user#songs#extraArtistNames#{progressSave?}#{0;?}#
         # level, hash1, hash2 are all returned by default
-        raw_data: list[str] = raw_str.split("#")
+        raw_data: list[str] = raw_response.split("#")
 
         level = DownloadLevel.from_string(raw_data[0])
 

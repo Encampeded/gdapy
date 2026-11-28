@@ -2,17 +2,14 @@ import os
 import re
 from pathlib import Path
 
-from attrs import evolve
+import attrs
 from key import KEY
 from objects import OBJECTS
 
 # FIXME: Pretty sure this only works on linux...
 PATH_LIBRARY = Path(__file__).resolve().parent.parent / "gdapy"
 PATH_OBJECTS = PATH_LIBRARY / "endpoints" / "gd_objects"
-PATH_KEY     = PATH_LIBRARY / "key.py"
-
-## BEGIN AUTO GENERATED FIELDS
-## END AUTO GENERATED FIELDS
+PATH_KEY = PATH_LIBRARY / "key.py"
 
 # ------------------------------------- #
 
@@ -35,7 +32,7 @@ def generate_fields(object_type: str, keys: list[int]) -> str:
         field = KEY[object_type][str(abs(int_key))]
 
         if int_key < 0:
-            field = evolve(
+            field = attrs.evolve(
                 field,
                 type=field.type_to_str() + " | None",
                 field_values={**field.field_values, "default": None},

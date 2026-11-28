@@ -16,11 +16,10 @@ from .errors import GDServerError, NotLoggedInError
 from .utils import gdb64_decode, is_integer
 
 # userID and accountID
-# NOT playerID. playerID is FAKE PROPAGANDA made up by GDDocs!!!!1!1 (and colon's gd-docs ngl i think)
+# NOT playerID. playerID is FAKE PROPAGANDA made up by GDDocs!!!!1!1 (and colon's gdbrowser ngl i think)
 # userName, not username, as "In 2.2, the userName and password fields were replaced with accountID and gjp2."
 # Robtop himself uses userName
 # downloadGJLevel:
-
 
 class GDClient:
     def __init__(self):

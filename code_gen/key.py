@@ -98,7 +98,7 @@ KEY: dict[str, dict[str, Field]] = {
         "15": F("extraArtistNames", list[int]),
         "16": F("downloadSoundtrackOverride", str),
         "17": F("songLink", str),
-        "18": F("artistLinks", str),
+        "18": F("artistLinks", "GDList[Link]"),
     },
     "Comment": {
         "1": F("levelID", int),

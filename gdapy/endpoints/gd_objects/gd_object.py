@@ -38,7 +38,7 @@ class GDArrayObject:
 
 @define
 class GDObject:
-    raw_dict: dict = field(repr=False)
+    raw_dict: dict[str, str] = field(repr=False)
     object_type: ClassVar[str]
     delimiter: ClassVar[str] = ":"
 

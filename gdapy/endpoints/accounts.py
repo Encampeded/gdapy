@@ -17,9 +17,8 @@ class AccountsEndpoints:
     def __init__(self, client: "GDClient"):
         self.client: GDClient = client
 
-    # TODO: Find some way to test this works
     def backup_account_new(self, save_data: str) -> None:
-        """Saves account data. BEWARNED: UNTESTED METHOD!
+        """Saves account data. UNTESTED!!
 
         Args:
             save_data (str): The save data for CCGameManager.dat and CCLocalLevels.dat, both compressed with gzip and separated by a semicolon `;`
@@ -30,22 +29,19 @@ class AccountsEndpoints:
 
         self.client.check_logged_in()
 
-        response = self.client.gd_post(
-            "https://robtopgames.org/database/accounts/backupGJAccountNew.php",
+        self.client.gd_post(
+            "accounts/backupGJAccountNew.php",
             {"saveData": save_data},
             Secrets.ACCOUNT,
         )
 
-        # There should be no possible way that response isn't '1'
-        assert response == "1"
-
     def login_account(
         self, udid: str, user_name: str, gjp2: str, steam_id: str = ""
-    ) -> tuple[Annotated[int, "account_id"], Annotated[int, "user_id"]]:
+    ) -> tuple[int, int]:
         """Endpoint used to log in to a player's Geometry Dash account. You might want to use log_in() instead.
 
         Returns:
-            tuple[int, int]: If request is successful, returns a tuple of the following format: (accountID, userID)
+            tuple[account_id, user_id]
         """
 
         data = {"udid": udid, "userName": user_name, "gjp2": gjp2}
@@ -56,16 +52,16 @@ class AccountsEndpoints:
         response = self.client.gd_post("accounts/loginGJAccount", data, Secrets.ACCOUNT)
 
         account_id, user_id = map(int, response.split(","))
+
         return (account_id, user_id)
 
     def log_in(
         self, username: str, password: str, udid: str = ""
-    ) -> Annotated[int, "user_id"]:
+    ) -> int:
         """Logs in using a given username and password, and saves credentials for further use.
 
         Returns:
-            Annotated[int, "user_id"]
-            If log in successful, returns user_id of account.
+            user_id
         """
 
         if not udid:  # truly amazing udid implementation rob
@@ -81,7 +77,7 @@ class AccountsEndpoints:
             "userName": username.lower(),
             "uuid": account_id,
             "udid": udid,
-            "userID": user_id
+            "userID": user_id,
         }
 
         self.client.common_data |= {
