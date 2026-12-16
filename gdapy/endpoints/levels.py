@@ -54,20 +54,7 @@ class LevelsEndpoints:
 
         response = DownloadLevelResponse.from_string(raw_response)
 
-        # Generate and check has the first hash.
-        # See GDDocs for an explanation of... whatever this does...
-        hash_string_1 = ""
-        level_string = response.level.raw_dict["levelString"]
-        if len(level_string) < 41:
-            hash_string_1 = level_string
-        else:
-            shift = len(level_string) // 40
-            for i in range(40):
-                hash_string_1 += level_string[i * shift]
-        utils.check_hash(hash_string_1, response.hashes[0])
-
-        # I never got gd-docs' second hash to work.
-        # So that's why that's not here.
+        response.check_hash1()
 
         return response
 

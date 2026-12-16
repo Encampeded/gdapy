@@ -120,8 +120,6 @@ class CommentsEndpoints:
         Returns:
             Page[LevelHistoryComment]
         """
-        # TODO FIXME: What does this return when the user has comments disabled?
-        # Probably -1
 
         response = self.client.gd_post(
             "getGJCommentHistory",
@@ -130,14 +128,14 @@ class CommentsEndpoints:
 
         raw_data = response.split("#")
 
-        comments: list[LevelHistoryComment] = [
-            self._parse_level_comment(LevelHistoryComment, comment)  # type: ignore
+        comments: list[LevelHistoryComment] = [ # type: ignore
+            self._parse_level_comment(LevelHistoryComment, comment)
             for comment in raw_data[0].split("|")
         ]
 
         page_info = PageInfo(raw_data[1])
 
-        return Page(comments, page_info)  # type: ignore
+        return Page(comments, page_info)
 
     def get_comments(
         self, level_id: int, page: int = 0, mode: int = 0, count: int = 10

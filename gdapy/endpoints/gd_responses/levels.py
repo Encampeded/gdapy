@@ -120,6 +120,20 @@ class DownloadLevelResponse(GDResponse):
             extra_data="#".join(raw_data[7:]),
         )
 
+    def check_hash1(self):
+        hash_string_1 = ""
+        level_string = self.level.raw_dict["levelString"]
+
+        if len(level_string) < 41:
+            hash_string_1 = level_string
+
+        else:
+            shift = len(level_string) // 40
+            for i in range(40):
+                hash_string_1 += level_string[i * shift]
+
+        utils.check_hash(hash_string_1, self.hashes[0])
+
 
 @define
 class GetLevelsResponse:

@@ -20,11 +20,11 @@ class Song(GDObject):
 
 
 @define
-class Link(GDArrayObject):
+class ArtistLink(GDArrayObject):
     artist_id: int
     platform_id: PlatformID
     unk: str
-    url: str
+    url: QuotedLink
 
 
 #     @classmethod

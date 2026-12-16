@@ -1,5 +1,5 @@
 from random import randint
-from typing import TYPE_CHECKING, Annotated
+from typing import TYPE_CHECKING
 
 from .. import utils
 from ..enums import Salts, Secrets
@@ -55,9 +55,7 @@ class AccountsEndpoints:
 
         return (account_id, user_id)
 
-    def log_in(
-        self, username: str, password: str, udid: str = ""
-    ) -> int:
+    def log_in(self, username: str, password: str, udid: str = "") -> int:
         """Logs in using a given username and password, and saves credentials for further use.
 
         Returns:

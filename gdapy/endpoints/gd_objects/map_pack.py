@@ -17,7 +17,7 @@ class BaseMapPack(GDObject):
 @define
 class Gauntlet(BaseMapPack):
     # this should work... despite the error
-    pack_id: GauntletID = field(converter=GauntletID)  # zuban: ignore
+    pack_id: GauntletID = field(converter=GauntletID) # type: ignore
 
     @property
     def name(self):
