@@ -26,14 +26,14 @@ if TYPE_CHECKING:
 
 
 class LevelsEndpoints:
-    def __init__(self, client: "GDClient"):
-        self.client: GDClient = client
+    def __init__(self, client: GDClient):
+        self._client: GDClient = client
 
     def delete_level(self, level_id: int) -> None:
         """Deletes a level from the servers. Must be logged in to use this endpoint."""
-        self.client.check_logged_in()
+        self._client.check_logged_in()
 
-        self.client.gd_post("deleteGJLevelUser20.php", {"levelID": level_id})
+        self._client.gd_post("deleteGJLevelUser20.php", {"levelID": level_id})
 
     def download_level(self, level_id: int | DailyType) -> DownloadLevelResponse:
         """Downloads a level from the servers.
@@ -48,7 +48,7 @@ class LevelsEndpoints:
         if isinstance(level_id, DailyType):
             level_id = (level_id.value * -1) - 1
 
-        raw_response: str = self.client.gd_post(
+        raw_response: str = self._client.gd_post(
             "downloadGJLevel22", {"levelID": level_id}
         )
 
@@ -71,11 +71,11 @@ class LevelsEndpoints:
 
         if type == DailyType.EVENT:
             data["chk"] = utils.generate_rewards_chk(
-                self.client.saved_data.get("userID", random.randint(10000, 1000000)),  # type: ignore
+                self._client.saved_data.get("userID", random.randint(10000, 1000000)),  # type: ignore
                 XORKeys.CHEST_REWARDS,
             )
 
-        response = self.client.gd_post("getGJDailyLevel", data=data)
+        response = self._client.gd_post("getGJDailyLevel", data=data)
 
         raw_data = response.split("|")
 
@@ -92,12 +92,12 @@ class LevelsEndpoints:
 
     def get_death_data(self, level_id: int) -> GetDeathDataResponse:
 
-        response = self.client.gd_post("getGJDeathData", {"levelID": level_id})
+        response = self._client.gd_post("getGJDeathData", {"levelID": level_id})
 
         return GetDeathDataResponse.from_string(response)
 
     def get_gauntlets(self) -> list[Gauntlet]:
-        response = self.client.gd_post("getGJGauntlets21", {"special": 1})
+        response = self._client.gd_post("getGJGauntlets21", {"special": 1})
         raw_data = response.split("#")
 
         gauntlets = [
@@ -152,7 +152,7 @@ class LevelsEndpoints:
         if raw_params is not None:
             parameters.update(raw_params)
 
-        raw_response = self.client.gd_post("getGJLevels21", parameters)
+        raw_response = self._client.gd_post("getGJLevels21", parameters)
 
         raw_data = raw_response.split("#")
 
@@ -205,9 +205,9 @@ class LevelsEndpoints:
             level_id (int): The ID of the level
             type (Literal[0, 1, 2]): 0 for Friends, 1 for Top, 2 for Week. Defaults to 0
         """
-        self.client.check_logged_in()
+        self._client.check_logged_in()
 
-        response = self.client.gd_post(
+        response = self._client.gd_post(
             "getGJLevelScores211", {"levelID": level_id, "type": type}
         )
 
@@ -230,7 +230,7 @@ class LevelsEndpoints:
             mode (Literal[0, 1]: 0 for Time, 1 for Points. Defaults to 0)
         """
 
-        response = self.client.gd_post(
+        response = self._client.gd_post(
             "getGJLevelScoresPlat", {"levelID": level_id, "type": type, "mode": mode}
         )
 
@@ -243,7 +243,7 @@ class LevelsEndpoints:
         return users
 
     def get_map_packs(self, page: int = 0) -> Page[MapPack]:
-        response = self.client.gd_post("getGJMapPacks21", {"page": page})
+        response = self._client.gd_post("getGJMapPacks21", {"page": page})
 
         raw_data = response.split("#")
 

@@ -8,8 +8,8 @@ if TYPE_CHECKING:
 
 
 class ListsEndpoints:
-    def __init__(self, client: "GDClient"):
-        self.client: GDClient = client
+    def __init__(self, client: GDClient):
+        self._client: GDClient = client
 
     def delete_list(self, list_id: int) -> None:
         """Deletes a list from the server.
@@ -20,9 +20,9 @@ class ListsEndpoints:
         Returns:
             bool: True if deleted, False is delete failed
         """
-        self.client.check_logged_in()
+        self._client.check_logged_in()
 
-        self.client.gd_post("deleteGJLevelList", {"listID": list_id})
+        self._client.gd_post("deleteGJLevelList", {"listID": list_id})
 
     def get_lists(
         self, search_type: int = 2, query: str = "", page: int = 0, search_filters=()
@@ -31,7 +31,7 @@ class ListsEndpoints:
 
         data: dict[str, str | int] = {"type": search_type, "str": query, "page": page}
 
-        response = self.client.gd_post("getGJLevelLists", data)
+        response = self._client.gd_post("getGJLevelLists", data)
 
         raw_data = response.split("#")
 
@@ -56,6 +56,6 @@ class ListsEndpoints:
         levels: list[int],
         difficulty: int,  # -1 = N/A, 0-10 = Auto-Extreme Demon
     ):
-        self.client.check_logged_in()
+        self._client.check_logged_in()
 
         raise NotImplementedError()

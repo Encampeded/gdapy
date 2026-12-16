@@ -11,17 +11,15 @@ if TYPE_CHECKING:
 
 
 class CommentsEndpoints:
-    def __init__(self, client: "GDClient"):
-        self.client: GDClient = client
+    def __init__(self, client: GDClient):
+        self._client: GDClient = client
 
-    def _parse_level_comment(
-        self, comment_type: type[LevelComment | LevelHistoryComment], raw_data: str
-    ) -> LevelComment | LevelHistoryComment:
+    def _parse_level_comment[T: LevelComment | LevelHistoryComment](
+        self, comment_type: type[T], raw_data: str
+    ) -> T:
         raw_comment, _, raw_user = raw_data.partition(":")
 
-        comment: LevelComment | LevelHistoryComment = comment_type.from_string(
-            raw_comment
-        )
+        comment: T = comment_type.from_string(raw_comment)
 
         comment.user = CommentUser.from_string(raw_user)
 
@@ -38,18 +36,18 @@ class CommentsEndpoints:
             comment_id (int): ID of the comment to be deleted
             target_account_id (int): Account ID of the comment author. Defaults to own account ID
         """
-        self.client.check_logged_in()
+        self._client.check_logged_in()
 
         if target_account_id == -1:
-            target_account_id = self.client.common_data["accountID"]
+            target_account_id = self._client.common_data["accountID"]
 
-        if target_account_id != self.client.common_data["accountID"]:
+        if target_account_id != self._client.common_data["accountID"]:
             print(
                 "You seem to be attempting to delete someone else's account comment. Are you a moderator? If so, please contact the maintainer!"
             )
             # self.client.check_modded() implement at some point...?
 
-        response = self.client.gd_post(
+        response = self._client.gd_post(
             "deleteGJAccComment20",
             data={"commentID": comment_id, "targetAccountID": target_account_id},
         )
@@ -68,9 +66,9 @@ class CommentsEndpoints:
         Returns:
             bool: Whether the delete succeeded
         """
-        self.client.check_logged_in()
+        self._client.check_logged_in()
 
-        response = self.client.gd_post(
+        response = self._client.gd_post(
             "deleteGJComment20", data={"commentID": comment_id, "levelID": level_id}
         )
 
@@ -94,7 +92,7 @@ class CommentsEndpoints:
         if page != 10:
             data["page"] = page
 
-        response = self.client.gd_post("getGJAccountComments20", data)
+        response = self._client.gd_post("getGJAccountComments20", data)
 
         raw_data = response.split("#")
 
@@ -121,14 +119,14 @@ class CommentsEndpoints:
             Page[LevelHistoryComment]
         """
 
-        response = self.client.gd_post(
+        response = self._client.gd_post(
             "getGJCommentHistory",
             data={"userID": user_id, "page": page, "mode": mode, "count": count},
         )
 
         raw_data = response.split("#")
 
-        comments: list[LevelHistoryComment] = [ # type: ignore
+        comments: list[LevelHistoryComment] = [
             self._parse_level_comment(LevelHistoryComment, comment)
             for comment in raw_data[0].split("|")
         ]
@@ -151,15 +149,15 @@ class CommentsEndpoints:
         Returns:
             Page[LevelComment]
         """
-        response = self.client.gd_post(
+        response = self._client.gd_post(
             "getGJComments21",
             data={"levelID": level_id, "page": page, "mode": mode, "count": count},
         )
 
         raw_data = response.split("#")
 
-        comments: list[LevelComment] = [
-            self._parse_level_comment(LevelComment, comment)  # type: ignore
+        comments: list[LevelComment] = [  # type: ignore
+            self._parse_level_comment(LevelComment, comment)
             for comment in raw_data[0].split("|")
         ]
 
@@ -176,7 +174,7 @@ class CommentsEndpoints:
         Returns:
             int: comment ID if the comment was successfully posted
         """
-        self.client.check_logged_in()
+        self._client.check_logged_in()
 
         # TODO: Generate chk, save userName to extra_data, test cType
         # TODO: Does the server or client enforce max/min comment length?
@@ -188,7 +186,7 @@ class CommentsEndpoints:
             "cType": 1,
             "chk": utils.generate_chk(
                 (
-                    self.client.saved_data["userName"],
+                    self._client.saved_data["userName"],
                     comment_b64,
                     0,  # LevelID, or 0 in case of account comments
                     0,  # Percentage, or 0 in case of account comments
@@ -199,7 +197,7 @@ class CommentsEndpoints:
         }
 
         print(data)
-        response = self.client.gd_post("uploadGJAccComment20", data)
+        response = self._client.gd_post("uploadGJAccComment20", data)
 
         return int(response)
 
@@ -213,12 +211,12 @@ class CommentsEndpoints:
             level_id (int): The ID of the level to comment on. If commenting on a list, the ID should be negative
             percent (int, optional): Percentage progress on the level
         """
-        self.client.check_logged_in()
+        self._client.check_logged_in()
 
         data: dict = {
             "levelID": level_id,
             "comment": urlsafe_b64encode(comment.encode()).decode(),
-            "userName": self.client.saved_data["userName"],
+            "userName": self._client.saved_data["userName"],
         }
 
         if percent != 0:
@@ -235,6 +233,6 @@ class CommentsEndpoints:
             XORKeys.COMMENT,
         )
 
-        response = self.client.gd_post("uploadGJComment21", data)
+        response = self._client.gd_post("uploadGJComment21", data)
 
         return int(response)

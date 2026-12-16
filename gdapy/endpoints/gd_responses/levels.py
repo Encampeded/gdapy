@@ -5,6 +5,7 @@ from zlib import decompress
 from attrs import define, field
 from cattrs.gen import make_dict_unstructure_fn
 
+from gdapy import utils
 from gdapy.endpoints.gd_responses.gd_response import GDResponse
 
 from ...enums import DemonDifficulty, Difficulty, LevelLength, OfficialSong
@@ -50,7 +51,9 @@ class GetDeathDataResponse(GDResponse):
             for raw_death_marker in raw_death_data[2][0].split(";")
         ]
 
-        global_progress: GlobalProgress = GlobalProgress.from_string(raw_death_data[2][1])
+        global_progress: GlobalProgress = GlobalProgress.from_string(
+            raw_death_data[2][1]
+        )
 
         return cls(
             unknown1=int(raw_death_data[0]),

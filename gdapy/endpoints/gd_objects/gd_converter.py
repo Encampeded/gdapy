@@ -44,7 +44,7 @@ def bool_unstructure_hook(value: bool) -> int:
 
 def gd_list_structure_hook(value: str, t: type) -> list:
     args = get_args(t)
-    list_type = args[0] if args else str
+    list_type = args[0] if args else (lambda v : v)
 
     return [list_type(e) for e in value.split(",")]
 

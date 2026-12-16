@@ -11,6 +11,4 @@ include = ["gdapy"]
 
 [tool.ruff]
 exclude = ["__init__.py"]
-
-[tool.pyrefly]
-project-includes = ["."]
+target-version = "py314"

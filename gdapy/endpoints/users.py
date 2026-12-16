@@ -8,7 +8,7 @@ if TYPE_CHECKING:
 
 
 class UsersEndpoints:
-    def __init__(self, client: "GDClient"):
+    def __init__(self, client: GDClient):
         self._client: GDClient = client
 
     def get_scores(
